@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import 'bootstrap/dist/css/bootstrap.min.css'
+import '../../clothify/public/assets/css/material-dashboard.css'
 import App from './App.vue'
 
 createApp(App).mount('#app')

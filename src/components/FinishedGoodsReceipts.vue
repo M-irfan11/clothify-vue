@@ -114,10 +114,17 @@
                 <label class="form-label" for="production-order">Production order</label>
                 <select id="production-order" v-model="form.production_order_id" class="form-select" required @change="syncVariant">
                   <option value="">Select production order</option>
-                  <option v-for="order in options.production_orders" :key="order.id" :value="String(order.id)">
-                    {{ order.production_no }}
+                  <option
+                    v-for="order in options.production_orders"
+                    :key="order.id"
+                    :value="String(order.id)"
+                  >
+                    {{ order.production_no }} — {{ order.produced_qty }} pcs produced
                   </option>
                 </select>
+                <small v-if="selectedOrder && Number(selectedOrder.produced_qty) < 1" class="text-warning d-block mt-1">
+                  No production output is recorded for this order yet.
+                </small>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="product-variant">Product variant</label>
@@ -130,13 +137,24 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="quality-inspection">Final quality inspection</label>
-                <select id="quality-inspection" v-model="form.quality_inspection_id" class="form-select" required>
-                  <option value="">Select final QC</option>
+                <select
+                  id="quality-inspection"
+                  v-model="form.quality_inspection_id"
+                  class="form-select"
+                  required
+                  @change="syncQuantityToAvailable"
+                >
+                  <option value="">
+                    {{ !form.production_order_id ? 'Select production order first' : availableInspections.length ? 'Select final QC' : 'No passed final QC for this order and variant' }}
+                  </option>
                   <option v-for="inspection in availableInspections" :key="inspection.id" :value="String(inspection.id)">
                     {{ inspection.inspection_no }} (passed: {{ inspection.passed_qty }})
                   </option>
                 </select>
               </div>
+              <small v-if="selectedInspection" class="col-12 text-muted">
+                {{ availableReceiptQuantity }} pcs remaining for this production order and final QC.
+              </small>
               <div class="col-md-6">
                 <label class="form-label" for="receipt-warehouse">Finished-goods warehouse</label>
                 <select id="receipt-warehouse" v-model="form.warehouse_id" class="form-select" required>
@@ -148,7 +166,16 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="receipt-quantity">Quantity (pcs)</label>
-                <input id="receipt-quantity" v-model.number="form.quantity" class="form-control" type="number" min="1" step="1" required>
+                <input
+                  id="receipt-quantity"
+                  v-model.number="form.quantity"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  :max="selectedInspection ? availableReceiptQuantity : undefined"
+                  step="1"
+                  required
+                >
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="receipt-cost">Unit cost</label>
@@ -242,6 +269,7 @@ export default {
       },
       form: emptyForm(),
       editingId: null,
+      editingReceipt: null,
       formVisible: false,
       loading: false,
       saving: false,
@@ -271,6 +299,31 @@ export default {
         String(inspection.production_order_id) === this.form.production_order_id
         && String(inspection.product_variant_id) === this.form.product_variant_id
       ))
+    },
+    selectedInspection() {
+      return this.availableInspections.find(
+        inspection => String(inspection.id) === this.form.quality_inspection_id
+      )
+    },
+    availableReceiptQuantity() {
+      if (!this.selectedOrder || !this.selectedInspection) {
+        return 0
+      }
+
+      const currentReceiptQuantity = this.editingReceipt
+        && this.editingReceipt.status !== 'cancelled'
+        && String(this.editingReceipt.production_order_id) === this.form.production_order_id
+        && String(this.editingReceipt.quality_inspection_id) === this.form.quality_inspection_id
+        ? Number(this.editingReceipt.quantity)
+        : 0
+      const orderRemaining = Number(this.selectedOrder.produced_qty)
+        - Number(this.selectedOrder.received_qty || 0)
+        + currentReceiptQuantity
+      const inspectionRemaining = Number(this.selectedInspection.passed_qty)
+        - Number(this.selectedInspection.received_qty || 0)
+        + currentReceiptQuantity
+
+      return Math.max(0, Math.floor(Math.min(orderRemaining, inspectionRemaining)))
     }
   },
   created() {
@@ -310,6 +363,7 @@ export default {
     },
     startCreate() {
       this.editingId = null
+      this.editingReceipt = null
       this.form = emptyForm()
       this.fieldErrors = {}
       this.formError = ''
@@ -317,6 +371,7 @@ export default {
     },
     startEdit(receipt) {
       this.editingId = receipt.id
+      this.editingReceipt = receipt
       this.form = {
         receipt_no: receipt.receipt_no,
         production_order_id: String(receipt.production_order_id),
@@ -337,6 +392,12 @@ export default {
         ? String(this.selectedOrder.product_variant_id)
         : ''
       this.form.quality_inspection_id = ''
+    },
+    syncQuantityToAvailable() {
+      this.form.quantity = Math.max(
+        1,
+        Math.min(Number(this.form.quantity) || 1, this.availableReceiptQuantity)
+      )
     },
     closeForm() {
       this.formVisible = false
