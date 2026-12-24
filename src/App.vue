@@ -6,16 +6,22 @@
     <aside class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-xl fixed-start ms-2 bg-white my-2 fg-sidenav" :class="{ 'fg-sidenav-open': sidebarOpen }">
       <div class="sidenav-header">
         <a class="navbar-brand px-4 py-3 m-0 fg-brand" href="/">
-          <span class="material-symbols-rounded fg-brand-icon">checkroom</span>
-          <span class="ms-2 text-sm text-dark">Clothify</span>
+          <svg class="fg-brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 3h8v8H3zM13 3h8v8h-8zM7 11v10h10V11M5 7l2-2 2 2m4 0 2-2 2 2m-5 8 2 2 2-2" />
+          </svg>
+          <span class="ms-2 text-sm text-dark">FabricFlow</span>
         </a>
       </div>
       <hr class="horizontal dark mt-0 mb-2">
       <div class="collapse navbar-collapse !visible w-auto">
         <ul class="navbar-nav">
           <li class="nav-item">
-            <span class="nav-link fg-nav-section">Production</span>
+            <a class="nav-link fg-nav-link" :href="dashboardUrl">
+              <span class="material-symbols-rounded">dashboard</span>
+              <span class="nav-link-text ms-1">Dashboard</span>
+            </a>
           </li>
+        
           <li class="nav-item">
             <a class="nav-link fg-nav-link active" href="#finished-goods" aria-current="page">
               <span class="material-symbols-rounded">inventory_2</span>
@@ -59,6 +65,7 @@
 </template>
 
 <script>
+import api from './api'
 import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
 
 export default {
@@ -67,6 +74,11 @@ export default {
     return {
       isEmbedded: new URLSearchParams(window.location.search).has('embedded'),
       sidebarOpen: false
+    }
+  },
+  computed: {
+    dashboardUrl() {
+      return new URL('/home', api.defaults.baseURL).href
     }
   },
   components: {
@@ -97,7 +109,12 @@ body {
 
 .fg-brand-icon {
   color: #a36ec7;
-  font-size: 24px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 26px;
 }
 
 .fg-nav-section {
@@ -114,13 +131,38 @@ body {
   border-radius: 0.75rem;
   display: flex;
   margin: 0 0.75rem;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.fg-nav-link:not(.active) {
+  color: #344767 !important;
+}
+
+.fg-nav-link:not(.active) .material-symbols-rounded {
+  color: #7b809a !important;
+  opacity: 0.7;
+}
+
+.fg-nav-link:not(.active):hover,
+.fg-nav-link:not(.active):focus-visible {
+  background-color: #a36ec7 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgb(163 110 199 / 25%);
+}
+
+.fg-nav-link:not(.active):hover .material-symbols-rounded,
+.fg-nav-link:not(.active):hover .nav-link-text,
+.fg-nav-link:not(.active):focus-visible .material-symbols-rounded,
+.fg-nav-link:not(.active):focus-visible .nav-link-text {
+  color: #fff !important;
+  opacity: 1;
 }
 
 .fg-nav-link.active,
 .fg-nav-link.active:hover {
-  background-color: #a36ec7;
-  color: #fff;
-  box-shadow: 0 4px 12px rgb(163 110 199 / 25%);
+  background-color: #a36ec7 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgb(163 110 199 / 25%) !important;
 }
 
 .fg-nav-link.active .material-symbols-rounded,
