@@ -1,6 +1,8 @@
 <template>
   <div v-if="isEmbedded" class="fg-embedded">
-    <FinishedGoodsReceipts />
+    <FinishedGoodsReceipts v-if="activeSection === 'finished-goods'" />
+    <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
+    <PackingCartonItems v-else />
   </div>
   <div v-else class="g-sidenav-show fg-shell">
     <aside class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-xl fixed-start ms-2 bg-white my-2 fg-sidenav" :class="{ 'fg-sidenav-open': sidebarOpen }">
@@ -23,9 +25,36 @@
           </li>
         
           <li class="nav-item">
-            <a class="nav-link fg-nav-link active" href="#finished-goods" aria-current="page">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'finished-goods' }"
+              href="/finished-goods"
+              :aria-current="activeSection === 'finished-goods' ? 'page' : null"
+            >
               <span class="material-symbols-rounded">inventory_2</span>
               <span class="nav-link-text ms-1">Finished Goods</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'packing-cartons' }"
+              href="/packing-cartons"
+              :aria-current="activeSection === 'packing-cartons' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded">inventory_2</span>
+              <span class="nav-link-text ms-1">Packing Cartons</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'packing-carton-items' }"
+              href="/packing-carton-items"
+              :aria-current="activeSection === 'packing-carton-items' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded">inventory_2</span>
+              <span class="nav-link-text ms-1">Packing Carton Items</span>
             </a>
           </li>
         </ul>
@@ -52,13 +81,15 @@
             <span class="material-symbols-rounded">menu</span>
           </button>
           <div class="ms-2">
-            <div class="text-sm text-secondary">Production / Finished Goods</div>
-            <h1 class="h5 font-weight-bolder mb-0">Finished Goods</h1>
+            <div class="text-sm text-secondary">Production / {{ pageTitle }}</div>
+            <h1 class="h5 font-weight-bolder mb-0">{{ pageTitle }}</h1>
           </div>
         </div>
       </nav>
-      <div id="finished-goods" class="container-fluid py-4">
-        <FinishedGoodsReceipts />
+      <div class="container-fluid py-4">
+        <FinishedGoodsReceipts v-if="activeSection === 'finished-goods'" />
+        <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
+        <PackingCartonItems v-else />
       </div>
     </main>
   </div>
@@ -67,22 +98,38 @@
 <script>
 import api from './api'
 import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
+import PackingCartons from './components/PackingCartons.vue'
+import PackingCartonItems from './components/PackingCartonItems.vue'
 
 export default {
   name: 'App',
   data() {
+    const pathname = window.location.pathname.replace(/\/+$/, '')
+
     return {
       isEmbedded: new URLSearchParams(window.location.search).has('embedded'),
+      activeSection: pathname.endsWith('/packing-carton-items')
+        ? 'packing-carton-items'
+        : (pathname.endsWith('/packing-cartons') ? 'packing-cartons' : 'finished-goods'),
       sidebarOpen: false
     }
   },
   computed: {
+    pageTitle() {
+      return {
+        'finished-goods': 'Finished Goods',
+        'packing-cartons': 'Packing Cartons',
+        'packing-carton-items': 'Packing Carton Items'
+      }[this.activeSection]
+    },
     dashboardUrl() {
       return new URL('/home', api.defaults.baseURL).href
     }
   },
   components: {
-    FinishedGoodsReceipts
+    FinishedGoodsReceipts,
+    PackingCartons,
+    PackingCartonItems
   }
 }
 </script>
@@ -108,7 +155,7 @@ body {
 }
 
 .fg-brand-icon {
-  color: #a36ec7;
+  color: #655b6a;
   height: 26px;
   stroke: currentColor;
   stroke-linecap: round;
