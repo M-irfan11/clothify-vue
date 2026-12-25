@@ -1,11 +1,13 @@
 <template>
-  <section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <section class="crud-page">
+    <div class="crud-hero mb-4">
       <div>
-        <h1 class="h3 mb-1">Packing Cartons</h1>
+        <span class="crud-eyebrow">Shipping</span>
+        <h1 class="mb-1">Packing Cartons</h1>
         <p class="text-muted mb-0">Manage cartons packed for sales orders and shipments.</p>
       </div>
-      <button class="btn btn-primary" type="button" @click="startCreate">
+      <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="startCreate">
+        <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
         New carton
       </button>
     </div>
@@ -14,9 +16,52 @@
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="text-muted py-4">Loading cartons...</div>
-    <div v-else class="table-responsive bg-white border rounded">
-      <table class="table table-hover align-middle mb-0">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">inventory_2</span>
+            <div><p class="crud-stat-label">Cartons (page)</p><p class="crud-stat-value">{{ cartons.length }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">inventory</span>
+            <div><p class="crud-stat-label">Open (page)</p><p class="crud-stat-value">{{ cartonCountByStatus('open') }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">package_2</span>
+            <div><p class="crud-stat-label">Packed (page)</p><p class="crud-stat-value">{{ cartonCountByStatus('packed') }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">local_shipping</span>
+            <div><p class="crud-stat-label">Shipped (page)</p><p class="crud-stat-value">{{ cartonCountByStatus('shipped') }}</p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="card crud-panel">
+      <div class="crud-panel-header">
+        <div>
+          <h2>Carton list</h2>
+          <p>{{ cartons.length }} records found</p>
+        </div>
+        <span class="crud-record-count">Page {{ pagination.current_page }} of {{ pagination.last_page }}</span>
+      </div>
+      <div v-if="loading" class="crud-loading">Loading cartons...</div>
+      <div v-else class="table-responsive">
+      <table class="table table-hover align-middle crud-table">
         <thead class="table-light">
           <tr>
             <th>Carton</th>
@@ -31,7 +76,7 @@
         </thead>
         <tbody>
           <tr v-for="carton in cartons" :key="carton.id">
-            <td class="fw-semibold">{{ carton.carton_no }}</td>
+            <td class="ps-4 fw-semibold">{{ carton.carton_no }}</td>
             <td>{{ carton.sales_order?.order_no || '—' }}</td>
             <td>{{ carton.shipment?.shipment_no || '—' }}</td>
             <td class="text-end">{{ formatWeight(carton.gross_weight) }}</td>
@@ -42,23 +87,26 @@
               </span>
             </td>
             <td>{{ carton.packed_by?.name || '—' }}</td>
-            <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-primary me-2" type="button" @click="startEdit(carton)">
+            <td class="text-end text-nowrap pe-4">
+              <button class="btn btn-sm btn-outline-primary me-2" type="button" :aria-label="`Edit ${carton.carton_no}`" @click="startEdit(carton)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">edit</span>
                 Edit
               </button>
-              <button class="btn btn-sm btn-outline-danger" type="button" @click="removeCarton(carton)">
+              <button class="btn btn-sm btn-outline-danger" type="button" :aria-label="`Delete ${carton.carton_no}`" @click="removeCarton(carton)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">delete</span>
                 Delete
               </button>
             </td>
           </tr>
           <tr v-if="cartons.length === 0">
-            <td colspan="8" class="text-center text-muted py-4">No cartons found.</td>
+            <td colspan="8" class="crud-empty">No cartons found.</td>
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
-    <nav v-if="pagination.last_page > 1" class="d-flex justify-content-between align-items-center mt-3">
+    <nav v-if="pagination.last_page > 1" class="crud-pagination">
       <button
         class="btn btn-outline-secondary btn-sm"
         type="button"
@@ -79,7 +127,7 @@
     </nav>
 
     <div v-if="formVisible" class="modal-backdrop-custom" @click.self="closeForm">
-      <section class="carton-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <section class="carton-dialog crud-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="form-title">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h2 id="form-title" class="h5 mb-0">{{ editingId ? 'Edit carton' : 'New carton' }}</h2>
           <button class="btn-close" type="button" aria-label="Close" @click="closeForm"></button>
@@ -270,6 +318,9 @@ export default {
     this.loadPage()
   },
   methods: {
+    cartonCountByStatus(status) {
+      return this.cartons.filter(carton => carton.status === status).length
+    },
     async loadPage() {
       this.loading = true
       this.notice = ''

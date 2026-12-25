@@ -1,11 +1,13 @@
 <template>
-  <section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <section class="crud-page">
+    <div class="crud-hero mb-4">
       <div>
-        <h1 class="h3 mb-1">Packing Carton Items</h1>
+        <span class="crud-eyebrow">Shipping</span>
+        <h1 class="mb-1">Packing Carton Items</h1>
         <p class="text-muted mb-0">Manage sales order products packed into cartons.</p>
       </div>
-      <button class="btn btn-primary" type="button" @click="startCreate">
+      <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="startCreate">
+        <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
         New carton item
       </button>
     </div>
@@ -14,9 +16,52 @@
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="text-muted py-4">Loading carton items...</div>
-    <div v-else class="table-responsive bg-white border rounded">
-      <table class="table table-hover align-middle mb-0">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">list_alt</span>
+            <div><p class="crud-stat-label">Lines (page)</p><p class="crud-stat-value">{{ items.length }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">inventory_2</span>
+            <div><p class="crud-stat-label">Units packed (page)</p><p class="crud-stat-value">{{ totalPackedQuantity.toLocaleString() }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">package_2</span>
+            <div><p class="crud-stat-label">Cartons (page)</p><p class="crud-stat-value">{{ representedCartonCount }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">receipt_long</span>
+            <div><p class="crud-stat-label">Sales orders (page)</p><p class="crud-stat-value">{{ representedOrderCount }}</p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="card crud-panel">
+      <div class="crud-panel-header">
+        <div>
+          <h2>Packed item list</h2>
+          <p>{{ items.length }} records found</p>
+        </div>
+        <span class="crud-record-count">Page {{ pagination.current_page }} of {{ pagination.last_page }}</span>
+      </div>
+      <div v-if="loading" class="crud-loading">Loading carton items...</div>
+      <div v-else class="table-responsive">
+      <table class="table table-hover align-middle crud-table">
         <thead class="table-light">
           <tr>
             <th>Carton</th>
@@ -28,7 +73,7 @@
         </thead>
         <tbody>
           <tr v-for="item in items" :key="item.id">
-            <td class="fw-semibold">{{ item.packing_carton?.carton_no || '—' }}</td>
+            <td class="ps-4 fw-semibold">{{ item.packing_carton?.carton_no || '—' }}</td>
             <td>{{ item.packing_carton?.sales_order?.order_no || '—' }}</td>
             <td>
               <div>{{ item.sales_order_item?.product_variant?.product?.product_name || '—' }}</div>
@@ -43,23 +88,26 @@
               </small>
             </td>
             <td class="text-end">{{ item.quantity }} pcs</td>
-            <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-primary me-2" type="button" @click="startEdit(item)">
+            <td class="text-end text-nowrap pe-4">
+              <button class="btn btn-sm btn-outline-primary me-2" type="button" :aria-label="`Edit ${item.packing_carton?.carton_no || 'carton item'}`" @click="startEdit(item)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">edit</span>
                 Edit
               </button>
-              <button class="btn btn-sm btn-outline-danger" type="button" @click="removeItem(item)">
+              <button class="btn btn-sm btn-outline-danger" type="button" :aria-label="`Delete ${item.packing_carton?.carton_no || 'carton item'}`" @click="removeItem(item)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">delete</span>
                 Delete
               </button>
             </td>
           </tr>
           <tr v-if="items.length === 0">
-            <td colspan="5" class="text-center text-muted py-4">No carton items found.</td>
+            <td colspan="5" class="crud-empty">No carton items found.</td>
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
-    <nav v-if="pagination.last_page > 1" class="d-flex justify-content-between align-items-center mt-3">
+    <nav v-if="pagination.last_page > 1" class="crud-pagination">
       <button
         class="btn btn-outline-secondary btn-sm"
         type="button"
@@ -80,7 +128,7 @@
     </nav>
 
     <div v-if="formVisible" class="modal-backdrop-custom" @click.self="closeForm">
-      <section class="item-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="item-form-title">
+      <section class="item-dialog crud-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="item-form-title">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h2 id="item-form-title" class="h5 mb-0">{{ editingId ? 'Edit carton item' : 'New carton item' }}</h2>
           <button class="btn-close" type="button" aria-label="Close" @click="closeForm"></button>
@@ -256,6 +304,15 @@ export default {
     }
   },
   computed: {
+    totalPackedQuantity() {
+      return this.items.reduce((total, item) => total + Number(item.quantity || 0), 0)
+    },
+    representedCartonCount() {
+      return new Set(this.items.map(item => item.packing_carton_id)).size
+    },
+    representedOrderCount() {
+      return new Set(this.items.map(item => item.packing_carton?.sales_order_id).filter(Boolean)).size
+    },
     availableSalesOrderItems() {
       return this.options.sales_order_items.filter(orderItem => {
         const isCurrentOrderLine = this.editingItem

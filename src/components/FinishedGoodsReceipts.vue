@@ -1,11 +1,13 @@
 <template>
-  <section>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <section class="crud-page">
+    <div class="crud-hero mb-4">
       <div>
-        <h1 class="h3 mb-1">Finished Goods Receipts</h1>
+        <span class="crud-eyebrow">Inventory</span>
+        <h1 class="mb-1">Finished Goods Receipts</h1>
         <p class="text-muted mb-0">Receive quality-approved production into finished-goods inventory.</p>
       </div>
-      <button class="btn btn-primary" type="button" @click="startCreate">
+      <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="startCreate">
+        <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
         New receipt
       </button>
     </div>
@@ -14,9 +16,52 @@
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="text-muted py-4">Loading receipts...</div>
-    <div v-else class="table-responsive bg-white border rounded">
-      <table class="table table-hover align-middle mb-0">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">receipt_long</span>
+            <div><p class="crud-stat-label">Receipts (page)</p><p class="crud-stat-value">{{ receipts.length }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">task_alt</span>
+            <div><p class="crud-stat-label">Posted (page)</p><p class="crud-stat-value">{{ receiptCountByStatus('posted') }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">draft</span>
+            <div><p class="crud-stat-label">Drafts (page)</p><p class="crud-stat-value">{{ receiptCountByStatus('draft') }}</p></div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <article class="card crud-stat-card">
+          <div class="card-body">
+            <span class="material-symbols-rounded crud-stat-icon" aria-hidden="true">inventory_2</span>
+            <div><p class="crud-stat-label">Units (page)</p><p class="crud-stat-value">{{ totalReceivedQuantity.toLocaleString() }}</p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="card crud-panel">
+      <div class="crud-panel-header">
+        <div>
+          <h2>Receipt list</h2>
+          <p>{{ receipts.length }} records found</p>
+        </div>
+        <span class="crud-record-count">Page {{ pagination.current_page }} of {{ pagination.last_page }}</span>
+      </div>
+      <div v-if="loading" class="crud-loading">Loading receipts...</div>
+      <div v-else class="table-responsive">
+      <table class="table table-hover align-middle crud-table">
         <thead class="table-light">
           <tr>
             <th>Receipt</th>
@@ -32,7 +77,7 @@
         </thead>
         <tbody>
           <tr v-for="receipt in receipts" :key="receipt.id">
-            <td class="fw-semibold">{{ receipt.receipt_no }}</td>
+            <td class="ps-4 fw-semibold">{{ receipt.receipt_no }}</td>
             <td>{{ receipt.production_order?.production_no || '—' }}</td>
             <td>{{ receipt.quality_inspection?.inspection_no || '—' }}</td>
             <td>{{ receipt.warehouse?.warehouse_name || '—' }}</td>
@@ -44,23 +89,26 @@
               </span>
             </td>
             <td>{{ receipt.receiver?.name || '—' }}</td>
-            <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-primary me-2" type="button" @click="startEdit(receipt)">
+            <td class="text-end text-nowrap pe-4">
+              <button class="btn btn-sm btn-outline-primary me-2" type="button" :aria-label="`Edit ${receipt.receipt_no}`" @click="startEdit(receipt)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">edit</span>
                 Edit
               </button>
-              <button class="btn btn-sm btn-outline-danger" type="button" @click="removeReceipt(receipt)">
+              <button class="btn btn-sm btn-outline-danger" type="button" :aria-label="`Delete ${receipt.receipt_no}`" @click="removeReceipt(receipt)">
+                <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">delete</span>
                 Delete
               </button>
             </td>
           </tr>
           <tr v-if="receipts.length === 0">
-            <td colspan="9" class="text-center text-muted py-4">No receipts found.</td>
+            <td colspan="9" class="crud-empty">No receipts found.</td>
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
-    <nav v-if="pagination.last_page > 1" class="d-flex justify-content-between align-items-center mt-3">
+    <nav v-if="pagination.last_page > 1" class="crud-pagination">
       <button
         class="btn btn-outline-secondary btn-sm"
         type="button"
@@ -81,7 +129,7 @@
     </nav>
 
     <div v-if="formVisible" class="modal-backdrop-custom" @click.self="closeForm">
-      <section class="receipt-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <section class="receipt-dialog crud-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="form-title">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h2 id="form-title" class="h5 mb-0">{{ editingId ? 'Edit receipt' : 'New receipt' }}</h2>
           <button class="btn-close" type="button" aria-label="Close" @click="closeForm"></button>
@@ -280,6 +328,9 @@ export default {
     }
   },
   computed: {
+    totalReceivedQuantity() {
+      return this.receipts.reduce((total, receipt) => total + Number(receipt.quantity || 0), 0)
+    },
     selectedOrder() {
       return this.options.production_orders.find(
         order => String(order.id) === this.form.production_order_id
@@ -330,6 +381,9 @@ export default {
     this.loadPage()
   },
   methods: {
+    receiptCountByStatus(status) {
+      return this.receipts.filter(receipt => receipt.status === status).length
+    },
     async loadPage() {
       this.loading = true
       this.notice = ''
