@@ -1,5 +1,6 @@
 <template>
-  <div v-if="isEmbedded" class="fg-embedded">
+  <router-view v-if="!isErpRoute" />
+  <div v-else-if="isEmbedded" class="fg-embedded">
     <FinishedGoodsReceipts v-if="activeSection === 'finished-goods'" />
     <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
     <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
@@ -22,6 +23,12 @@
             <a class="nav-link fg-nav-link" :href="dashboardUrl">
               <span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>
               <span class="nav-link-text ms-1">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fg-nav-link" :href="websiteUrl" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+              <span class="nav-link-text ms-1">Visit Website</span>
             </a>
           </li>
         
@@ -109,7 +116,6 @@
 </template>
 
 <script>
-import api from './api'
 import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
 import PackingCartons from './components/PackingCartons.vue'
 import PackingCartonItems from './components/PackingCartonItems.vue'
@@ -130,7 +136,22 @@ export default {
       sidebarOpen: false
     }
   },
+  mounted() {
+    if (this.isErpRoute) {
+      document.title = `Clothify | ${this.pageTitle}`
+    }
+  },
   computed: {
+    isErpRoute() {
+      const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
+
+      return [
+        '/finished-goods',
+        '/packing-cartons',
+        '/packing-carton-items',
+        '/sales-returns'
+      ].includes(pathname)
+    },
     pageTitle() {
       return {
         'finished-goods': 'Finished Goods',
@@ -140,7 +161,10 @@ export default {
       }[this.activeSection]
     },
     dashboardUrl() {
-      return new URL('/home', api.defaults.baseURL).href
+      return new URL('/home', process.env.VUE_APP_LARAVEL_URL || 'http://localhost:8000').href
+    },
+    websiteUrl() {
+      return new URL('/', window.location.origin).href
     }
   },
   components: {
