@@ -104,6 +104,15 @@ const router = createRouter({
           }
         },
         {
+          path: 'sales-returns-items',
+          name: 'erp.sales-returns-items',
+          component: appManagedErpPage,
+          meta: {
+            title: 'Clothify | Sales Return Items',
+            description: 'Manage individual sales return items.'
+          }
+        },
+        {
           path: ':pathMatch(.*)*',
           name: 'public.not-found',
           component: () => import('./views/public/NotFoundView.vue'),

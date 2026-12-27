@@ -174,7 +174,7 @@ onMounted(load)
       <div>
         <span class="crud-eyebrow">Sales</span>
         <h1 class="mb-1">Sales Returns</h1>
-        <p class="text-muted mb-0">Review returned shipments and track their processing status.</p>
+        <p class="text-muted mb-0">Manage shipment-level return records, dates, reasons, and overall status. Product lines are managed in Sales Return Items.</p>
       </div>
       <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="openForm">
         <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
@@ -254,7 +254,7 @@ onMounted(load)
               <th>Shipment</th>
               <th>Warehouse</th>
               <th>Date</th>
-              <th>Products returned</th>
+              <th>Product summary</th>
               <th>Reason</th>
               <th>Status</th>
               <th class="text-end pe-4">Actions</th>

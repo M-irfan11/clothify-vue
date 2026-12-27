@@ -5,6 +5,7 @@
     <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
     <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
     <SalesReturn v-else-if="activeSection === 'sales-returns'" />
+    <SalesReturnItem v-else-if="activeSection === 'sales-returns-items'" />
   </div>
   <div v-else class="g-sidenav-show fg-shell">
     <aside class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-xl fixed-start ms-2 bg-white my-2 fg-sidenav" :class="{ 'fg-sidenav-open': sidebarOpen }">
@@ -76,6 +77,17 @@
               <span class="nav-link-text ms-1">Sales Returns</span>
             </a>
           </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'sales-returns-items' }"
+              href="/sales-returns-items"
+              :aria-current="activeSection === 'sales-returns-items' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
+              <span class="nav-link-text ms-1">Sales Return Items</span>
+            </a>
+          </li>
         </ul>
       </div>
     </aside>
@@ -100,7 +112,7 @@
             <span class="material-symbols-rounded">menu</span>
           </button>
           <div class="ms-2">
-            <div class="text-sm text-secondary">Production / {{ pageTitle }}</div>
+            <div class="text-sm text-secondary">{{ pageSubtitle }}</div>
             <h1 class="h5 font-weight-bolder mb-0">{{ pageTitle }}</h1>
           </div>
         </div>
@@ -110,6 +122,7 @@
         <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
         <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
         <SalesReturn v-else-if="activeSection === 'sales-returns'" />
+        <SalesReturnItem v-else-if="activeSection === 'sales-returns-items'" />
       </div>
     </main>
   </div>
@@ -120,6 +133,7 @@ import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
 import PackingCartons from './components/PackingCartons.vue'
 import PackingCartonItems from './components/PackingCartonItems.vue'
 import SalesReturn from './components/SalesReturn.vue'
+import SalesReturnItem from './components/SalesReturnItem.vue'
 
 export default {
   name: 'App',
@@ -128,11 +142,13 @@ export default {
 
     return {
       isEmbedded: new URLSearchParams(window.location.search).has('embedded'),
-      activeSection: pathname.endsWith('/sales-returns')
-        ? 'sales-returns'
-        : (pathname.endsWith('/packing-carton-items')
-            ? 'packing-carton-items'
-            : (pathname.endsWith('/packing-cartons') ? 'packing-cartons' : 'finished-goods')),
+      activeSection: pathname.endsWith('/sales-returns-items')
+        ? 'sales-returns-items'
+        : (pathname.endsWith('/sales-returns')
+            ? 'sales-returns'
+            : (pathname.endsWith('/packing-carton-items')
+                ? 'packing-carton-items'
+                : (pathname.endsWith('/packing-cartons') ? 'packing-cartons' : 'finished-goods'))),
       sidebarOpen: false
     }
   },
@@ -149,7 +165,8 @@ export default {
         '/finished-goods',
         '/packing-cartons',
         '/packing-carton-items',
-        '/sales-returns'
+        '/sales-returns',
+        '/sales-returns-items'
       ].includes(pathname)
     },
     pageTitle() {
@@ -157,7 +174,17 @@ export default {
         'finished-goods': 'Finished Goods',
         'packing-cartons': 'Packing Cartons',
         'packing-carton-items': 'Packing Carton Items',
-        'sales-returns': 'Sales Returns'
+        'sales-returns': 'Sales Returns',
+        'sales-returns-items': 'Sales Return Items'
+      }[this.activeSection]
+    },
+    pageSubtitle() {
+      return {
+        'finished-goods': 'Production / Finished goods receipt records',
+        'packing-cartons': 'Shipping / Carton-level packing records',
+        'packing-carton-items': 'Shipping / Product lines packed into cartons',
+        'sales-returns': 'Sales / Shipment-level return records',
+        'sales-returns-items': 'Sales / Product quantities within each return'
       }[this.activeSection]
     },
     dashboardUrl() {
@@ -171,7 +198,8 @@ export default {
     FinishedGoodsReceipts,
     PackingCartons,
     PackingCartonItems,
-    SalesReturn
+    SalesReturn,
+    SalesReturnItem
   }
 }
 </script>
