@@ -77,6 +77,24 @@ const router = createRouter({
           }
         },
         {
+          path: 'goods-receipts',
+          name: 'erp.goods-receipts',
+          component: appManagedErpPage,
+          meta: {
+            title: 'Clothify | Goods Receipts',
+            description: 'Manage goods receipts.'
+          }
+        },
+        {
+          path: 'goods-receipts-items',
+          name: 'erp.goods-receipts-items',
+          component: appManagedErpPage,
+          meta: {
+            title: 'Clothify | Goods Receipt Items',
+            description: 'Manage goods receipt items.'
+          }
+        },
+        {
           path: 'packing-cartons',
           name: 'erp.packing-cartons',
           component: appManagedErpPage,

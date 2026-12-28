@@ -2,6 +2,8 @@
   <router-view v-if="!isErpRoute" />
   <div v-else-if="isEmbedded" class="fg-embedded">
     <FinishedGoodsReceipts v-if="activeSection === 'finished-goods'" />
+    <GoodsReceipts v-else-if="activeSection === 'goods-receipts'" />
+    <GoodsReceiptItems v-else-if="activeSection === 'goods-receipts-items'" />
     <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
     <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
     <SalesReturn v-else-if="activeSection === 'sales-returns'" />
@@ -21,17 +23,30 @@
       <div class="collapse navbar-collapse !visible w-auto">
         <ul class="navbar-nav">
           <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'goods-receipts-items' }"
+              href="/goods-receipts-items"
+              :aria-current="activeSection === 'goods-receipts-items' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
+              <span class="nav-link-text ms-1">Goods Receipt Items</span>
+            </a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link fg-nav-link" :href="dashboardUrl">
               <span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>
               <span class="nav-link-text ms-1">Dashboard</span>
             </a>
           </li>
-          <li class="nav-item">
+          
+          
+          <!-- <li class="nav-item">
             <a class="nav-link fg-nav-link" :href="websiteUrl" target="_blank" rel="noopener noreferrer">
               <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
               <span class="nav-link-text ms-1">Visit Website</span>
             </a>
-          </li>
+          </li> -->
         
           <li class="nav-item">
             <a
@@ -42,6 +57,17 @@
             >
               <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
               <span class="nav-link-text ms-1">Finished Goods</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'goods-receipts' }"
+              href="/goods-receipts"
+              :aria-current="activeSection === 'goods-receipts' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">move_to_inbox</span>
+              <span class="nav-link-text ms-1">Goods Receipts</span>
             </a>
           </li>
           <li class="nav-item">
@@ -119,6 +145,8 @@
       </nav>
       <div class="container-fluid py-4">
         <FinishedGoodsReceipts v-if="activeSection === 'finished-goods'" />
+        <GoodsReceipts v-else-if="activeSection === 'goods-receipts'" />
+        <GoodsReceiptItems v-else-if="activeSection === 'goods-receipts-items'" />
         <PackingCartons v-else-if="activeSection === 'packing-cartons'" />
         <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
         <SalesReturn v-else-if="activeSection === 'sales-returns'" />
@@ -130,6 +158,8 @@
 
 <script>
 import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
+import GoodsReceipts from './components/GoodsReceipts.vue'
+import GoodsReceiptItems from './components/GoodsReceiptItems.vue'
 import PackingCartons from './components/PackingCartons.vue'
 import PackingCartonItems from './components/PackingCartonItems.vue'
 import SalesReturn from './components/SalesReturn.vue'
@@ -144,11 +174,17 @@ export default {
       isEmbedded: new URLSearchParams(window.location.search).has('embedded'),
       activeSection: pathname.endsWith('/sales-returns-items')
         ? 'sales-returns-items'
-        : (pathname.endsWith('/sales-returns')
-            ? 'sales-returns'
-            : (pathname.endsWith('/packing-carton-items')
-                ? 'packing-carton-items'
-                : (pathname.endsWith('/packing-cartons') ? 'packing-cartons' : 'finished-goods'))),
+        : pathname.endsWith('/sales-returns')
+          ? 'sales-returns'
+          : pathname.endsWith('/goods-receipts-items')
+            ? 'goods-receipts-items'
+            : pathname.endsWith('/goods-receipts')
+            ? 'goods-receipts'
+            : pathname.endsWith('/packing-carton-items')
+              ? 'packing-carton-items'
+              : pathname.endsWith('/packing-cartons')
+                ? 'packing-cartons'
+                : 'finished-goods',
       sidebarOpen: false
     }
   },
@@ -163,6 +199,8 @@ export default {
 
       return [
         '/finished-goods',
+        '/goods-receipts',
+        '/goods-receipts-items',
         '/packing-cartons',
         '/packing-carton-items',
         '/sales-returns',
@@ -172,6 +210,8 @@ export default {
     pageTitle() {
       return {
         'finished-goods': 'Finished Goods',
+        'goods-receipts': 'Goods Receipts',
+        'goods-receipts-items': 'Goods Receipt Items',
         'packing-cartons': 'Packing Cartons',
         'packing-carton-items': 'Packing Carton Items',
         'sales-returns': 'Sales Returns',
@@ -181,6 +221,8 @@ export default {
     pageSubtitle() {
       return {
         'finished-goods': 'Production / Finished goods receipt records',
+        'goods-receipts': 'Purchasing / Raw-material receipt records',
+        'goods-receipts-items': 'Purchasing / Receipt material line records',
         'packing-cartons': 'Shipping / Carton-level packing records',
         'packing-carton-items': 'Shipping / Product lines packed into cartons',
         'sales-returns': 'Sales / Shipment-level return records',
@@ -196,6 +238,8 @@ export default {
   },
   components: {
     FinishedGoodsReceipts,
+    GoodsReceipts,
+    GoodsReceiptItems,
     PackingCartons,
     PackingCartonItems,
     SalesReturn,
