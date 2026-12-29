@@ -7,6 +7,11 @@ const options = ref({ sales_orders: [] })
 const loading = ref(true)
 const saving = ref(false)
 const formVisible = ref(false)
+const linkVisible = ref(false)
+const creatingLink = ref(false)
+const linkFormError = ref('')
+const linkFieldErrors = ref({})
+const generatedLink = ref(null)
 const editingId = ref(null)
 const error = ref('')
 const formError = ref('')
@@ -21,6 +26,10 @@ const emptyForm = () => ({
   remarks: ''
 })
 const form = ref(emptyForm())
+const linkForm = ref({
+  sales_order_id: '',
+  amount: ''
+})
 
 const totalReceived = computed(() => payments.value
   .filter((payment) => payment.status === 'posted')
@@ -30,6 +39,9 @@ const cancelledCount = computed(() => payments.value.filter((payment) => payment
 const editingPayment = computed(() => payments.value.find((payment) => payment.id === editingId.value))
 const selectedOrder = computed(() => options.value.sales_orders.find(
   (order) => String(order.id) === String(form.value.sales_order_id)
+))
+const selectedLinkOrder = computed(() => options.value.sales_orders.find(
+  (order) => String(order.id) === String(linkForm.value.sales_order_id)
 ))
 const paymentLimit = computed(() => {
   const balance = Number(selectedOrder.value?.balance_due || 0)
@@ -88,6 +100,55 @@ function openCreate() {
   fieldErrors.value = {}
   formError.value = ''
   formVisible.value = true
+}
+
+function openLinkCreate() {
+  linkForm.value = { sales_order_id: '', amount: '' }
+  linkFormError.value = ''
+  linkFieldErrors.value = {}
+  generatedLink.value = null
+
+  const salesOrderId = new URLSearchParams(window.location.search).get('sales_order_id')
+  if (salesOrderId) {
+    linkForm.value.sales_order_id = salesOrderId
+  }
+
+  linkVisible.value = true
+}
+
+function closeLinkCreate() {
+  linkVisible.value = false
+  creatingLink.value = false
+  linkFormError.value = ''
+  linkFieldErrors.value = {}
+  generatedLink.value = null
+}
+
+async function createPaymentLink() {
+  linkFormError.value = ''
+  linkFieldErrors.value = {}
+  generatedLink.value = null
+  creatingLink.value = true
+
+  try {
+    const payload = await apiRequest(
+      `/api/sales-orders/${linkForm.value.sales_order_id}/payment-links`,
+      'POST',
+      { amount: Number(linkForm.value.amount) }
+    )
+    generatedLink.value = payload.data
+  } catch (requestError) {
+    linkFormError.value = requestError.message
+    linkFieldErrors.value = requestError.validationErrors || {}
+  } finally {
+    creatingLink.value = false
+  }
+}
+
+async function copyPaymentLink() {
+  if (!generatedLink.value?.pay_url) return
+
+  await navigator.clipboard.writeText(generatedLink.value.pay_url)
 }
 
 function openEdit(payment) {
@@ -155,7 +216,13 @@ function statusClass(status) {
   return status === 'posted' ? 'text-bg-success' : 'text-bg-secondary'
 }
 
-onMounted(() => load())
+onMounted(async () => {
+  await load()
+
+  if (new URLSearchParams(window.location.search).get('open_payment_link') === '1') {
+    openLinkCreate()
+  }
+})
 </script>
 
 <template>
@@ -166,10 +233,16 @@ onMounted(() => load())
         <h1 class="mb-1">Customer Payments</h1>
         <p class="text-muted mb-0">Record buyer payments against sales orders and keep customer balances up to date.</p>
       </div>
-      <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="openCreate">
-        <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
-        Record payment
-      </button>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-primary d-inline-flex align-items-center gap-2" type="button" @click="openLinkCreate">
+          <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">link</span>
+          Create payment link
+        </button>
+        <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" @click="openCreate">
+          <span class="material-symbols-rounded crud-table-icon" aria-hidden="true">add</span>
+          Record payment
+        </button>
+      </div>
     </div>
 
     <div v-if="error" class="alert alert-danger d-flex align-items-start gap-2" role="alert">
@@ -213,6 +286,80 @@ onMounted(() => load())
 
     <nav v-if="pagination.last_page > 1" class="crud-pagination"><button class="btn btn-sm btn-outline-secondary" type="button" :disabled="pagination.current_page <= 1" @click="load(pagination.current_page - 1)">Previous</button><span>Page {{ pagination.current_page }} of {{ pagination.last_page }}</span><button class="btn btn-sm btn-outline-secondary" type="button" :disabled="pagination.current_page >= pagination.last_page" @click="load(pagination.current_page + 1)">Next</button></nav>
 
+    <div v-if="linkVisible" class="modal-backdrop-custom" @click.self="closeLinkCreate">
+      <section class="customer-payment-dialog crud-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="payment-link-title">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <div>
+            <h2 id="payment-link-title" class="h5 mb-1">Create SSLCommerz payment link</h2>
+            <p class="text-muted small mb-0">Generate a secure public payment page for a buyer.</p>
+          </div>
+          <button class="btn-close" type="button" aria-label="Close" @click="closeLinkCreate"></button>
+        </div>
+        <form @submit.prevent="createPaymentLink">
+          <div class="card-body">
+            <div v-if="linkFormError" class="alert alert-danger" role="alert">{{ linkFormError }}</div>
+
+            <div v-if="generatedLink" class="alert alert-success">
+              <div class="fw-semibold mb-2">Payment link created</div>
+              <div class="input-group">
+                <input class="form-control" :value="generatedLink.pay_url" readonly aria-label="Payment link">
+                <button class="btn btn-outline-success" type="button" @click="copyPaymentLink">
+                  <span class="material-symbols-rounded crud-table-icon align-middle" aria-hidden="true">content_copy</span>
+                  Copy
+                </button>
+              </div>
+              <div class="small mt-2">
+                {{ formatMoney(generatedLink.amount) }} {{ generatedLink.currency }} · {{ generatedLink.status }}
+              </div>
+            </div>
+
+            <div v-else class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="payment-link-order">Sales order / Customer</label>
+                <select id="payment-link-order" v-model="linkForm.sales_order_id" class="form-select" required>
+                  <option value="">Select sales order</option>
+                  <option
+                    v-for="order in options.sales_orders"
+                    :key="order.id"
+                    :value="String(order.id)"
+                    :disabled="Number(order.balance_due) <= 0"
+                  >
+                    {{ order.order_no || order.so_no }} · {{ order.customer?.customer_name || order.customer?.name || 'Customer' }} · Due {{ formatMoney(order.balance_due) }}
+                  </option>
+                </select>
+                <div v-if="linkFieldErrors.sales_order_id" class="invalid-feedback d-block">{{ linkFieldErrors.sales_order_id[0] }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="payment-link-amount">Amount</label>
+                <input
+                  id="payment-link-amount"
+                  v-model.number="linkForm.amount"
+                  class="form-control"
+                  type="number"
+                  min="0.01"
+                  :max="selectedLinkOrder?.balance_due || undefined"
+                  step="0.01"
+                  required
+                >
+                <div v-if="linkFieldErrors.amount" class="invalid-feedback d-block">{{ linkFieldErrors.amount[0] }}</div>
+                <div v-if="selectedLinkOrder" class="form-text">
+                  Maximum available amount: {{ formatMoney(selectedLinkOrder.balance_due) }} BDT
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer bg-white d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-secondary" type="button" :disabled="creatingLink" @click="closeLinkCreate">Close</button>
+            <button v-if="!generatedLink" class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit" :disabled="creatingLink || !linkForm.sales_order_id || !linkForm.amount">
+              <span v-if="creatingLink" class="spinner-border spinner-border-sm" role="status"></span>
+              <span v-else class="material-symbols-rounded crud-table-icon" aria-hidden="true">link</span>
+              {{ creatingLink ? 'Creating...' : 'Create link' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
     <div v-if="formVisible" class="modal-backdrop-custom" @click.self="closeForm">
       <section class="customer-payment-dialog crud-dialog card shadow" role="dialog" aria-modal="true" aria-labelledby="customer-payment-form-title">
         <div class="card-header bg-white d-flex justify-content-between align-items-center"><div><h2 id="customer-payment-form-title" class="h5 mb-1">{{ editingId ? 'Edit customer payment' : 'Record customer payment' }}</h2><p class="text-muted small mb-0">The sales order balance updates when the payment is saved.</p></div><button class="btn-close" type="button" aria-label="Close" @click="closeForm"></button></div>
@@ -223,7 +370,7 @@ onMounted(() => load())
               <div class="col-12"><label class="form-label" for="customer-payment-order">Sales order / Customer</label><select id="customer-payment-order" v-model="form.sales_order_id" class="form-select" :disabled="!!editingId" required><option value="">Select sales order</option><option v-for="order in options.sales_orders" :key="order.id" :value="String(order.id)" :disabled="!editingId && Number(order.balance_due) <= 0">{{ order.so_no }} · {{ order.customer?.name || 'Customer' }} · Due {{ formatMoney(order.balance_due) }}</option></select><div v-if="fieldErrors.sales_order_id" class="invalid-feedback d-block">{{ fieldErrors.sales_order_id[0] }}</div><div v-if="selectedOrder" class="form-text">Order total {{ formatMoney(selectedOrder.total_amount) }} · Currently paid {{ formatMoney(selectedOrder.paid_amount) }} · Remaining before this payment {{ formatMoney(paymentLimit) }}</div></div>
               <div class="col-md-6"><label class="form-label" for="customer-payment-amount">Amount</label><input id="customer-payment-amount" v-model.number="form.amount" class="form-control" type="number" min="0.01" :max="paymentLimit || undefined" step="0.01" required><div v-if="fieldErrors.amount" class="invalid-feedback d-block">{{ fieldErrors.amount[0] }}</div></div>
               <div class="col-md-6"><label class="form-label" for="customer-payment-date">Payment date</label><input id="customer-payment-date" v-model="form.payment_date" class="form-control" type="date" required><div v-if="fieldErrors.payment_date" class="invalid-feedback d-block">{{ fieldErrors.payment_date[0] }}</div></div>
-              <div class="col-md-6"><label class="form-label" for="customer-payment-method">Method</label><select id="customer-payment-method" v-model="form.method" class="form-select" required><option value="cash">Cash</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option><option value="mobile">Mobile payment</option></select><div v-if="fieldErrors.method" class="invalid-feedback d-block">{{ fieldErrors.method[0] }}</div></div>
+              <div class="col-md-6"><label class="form-label" for="customer-payment-method">Method</label><select id="customer-payment-method" v-model="form.method" class="form-select" required><option value="cash">Cash</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option><option value="mobile">Mobile payment</option><option value="online">Online</option></select><div v-if="fieldErrors.method" class="invalid-feedback d-block">{{ fieldErrors.method[0] }}</div></div>
               <div class="col-md-6"><label class="form-label" for="customer-payment-reference">Reference number</label><input id="customer-payment-reference" v-model.trim="form.reference_no" class="form-control" maxlength="80" placeholder="Bank transaction / cheque number"><div v-if="fieldErrors.reference_no" class="invalid-feedback d-block">{{ fieldErrors.reference_no[0] }}</div></div>
               <div class="col-12"><label class="form-label" for="customer-payment-remarks">Remarks</label><textarea id="customer-payment-remarks" v-model.trim="form.remarks" class="form-control" rows="2" maxlength="255" placeholder="Optional payment note"></textarea><div v-if="fieldErrors.remarks" class="invalid-feedback d-block">{{ fieldErrors.remarks[0] }}</div></div>
             </div>

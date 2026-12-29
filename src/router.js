@@ -148,6 +148,51 @@ const router = createRouter({
             description: 'Manage customer payments against sales orders.'
           }
         },
+          {
+            path: 'pay/:token',
+            name: 'public.pay',
+            component: () => import('./views/public/PaymentPayView.vue'),
+            meta: {
+              title: 'Pay Sales Order | Clothify',
+              description: 'Complete the SSLCommerz payment for this sales order.'
+            }
+          },
+          {
+            path: 'payment/success',
+            name: 'public.payment-success',
+            component: () => import('./views/public/PaymentSuccessView.vue'),
+            meta: {
+              title: 'Payment Successful | Clothify',
+              description: 'Check the result of the sales-order payment.'
+            }
+          },
+          {
+            path: 'payment/failed',
+            name: 'public.payment-failed',
+            component: () => import('./views/public/PaymentResultView.vue'),
+            meta: {
+              title: 'Payment Failed | Clothify',
+              description: 'The sales-order payment failed.'
+            }
+          },
+          {
+            path: 'payment/cancelled',
+            name: 'public.payment-cancelled',
+            component: () => import('./views/public/PaymentResultView.vue'),
+            meta: {
+              title: 'Payment Cancelled | Clothify',
+              description: 'The sales-order payment was cancelled.'
+            }
+          },
+          {
+            path: 'payment/risk',
+            name: 'public.payment-risk',
+            component: () => import('./views/public/PaymentResultView.vue'),
+            meta: {
+              title: 'Payment Under Review | Clothify',
+              description: 'The sales-order payment is under risk review.'
+            }
+          },
         {
           path: ':pathMatch(.*)*',
           name: 'public.not-found',
