@@ -1,18 +1,18 @@
 :root {
-  --public-navy: #10243a;
-  --public-navy-deep: #091a2b;
-  --public-orange: #bd4d18;
-  --public-accent: #ffda3f;
-  --public-ink: #17283a;
-  --public-muted: #647386;
-  --public-line: #e5e9ed;
-  --public-paper: #f5f7f8;
+  --public-navy: #30248e;
+  --public-navy-deep: #100b24;
+  --public-orange: #5420b4;
+  --public-accent: #4a2fba;
+  --public-ink: #242424;
+  --public-muted: #716d78;
+  --public-line: #eeebf2;
+  --public-paper: #f6f5f8;
 }
 
 .public-site {
   background: #fff;
   color: var(--public-ink);
-  font-family: Inter, Arial, sans-serif;
+  font-family: Poppins, Inter, Arial, sans-serif;
 }
 
 .public-site a,
@@ -22,6 +22,34 @@
 
 .public-site a {
   color: inherit;
+}
+
+.public-site .public-button {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 0.55rem;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.65rem 1.15rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.public-site .public-button:hover {
+  transform: translateY(-2px);
+}
+
+.public-site .public-button--accent {
+  background: var(--public-accent);
+  color: #fff !important;
+}
+
+.public-site .public-button--accent:hover {
+  background: #351e9c;
 }
 
 .public-site a:focus-visible,
@@ -54,22 +82,19 @@
 }
 
 .site-header--solid {
-  background: var(--public-navy);
-  box-shadow: 0 8px 26px rgb(6 21 37 / 14%);
+  background: #2d4fbc;
+  box-shadow: 0 8px 26px rgb(22 11 67 / 18%);
 }
 
 .site-header--hero {
-  background: linear-gradient(100deg, #082f9e 0%, #2726ce 55%, #5523dc 100%);
+  background: transparent;
 }
 
 .site-header__inner {
   align-items: center;
   display: flex;
   justify-content: space-between;
-  margin: 0 auto;
-  max-width: 1280px;
-  min-height: 76px;
-  padding: 0 1.5rem;
+  min-height: 88px;
 }
 
 .site-brand,
@@ -77,33 +102,22 @@
   align-items: center;
   color: inherit;
   display: inline-flex;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 750;
-  gap: 0.65rem;
-  letter-spacing: -0.035em;
+  gap: 0.5rem;
+  letter-spacing: -0.04em;
   text-decoration: none;
-}
-
-.site-brand__mark {
-  align-items: center;
-  border: 1px solid rgb(255 255 255 / 60%);
-  border-radius: 0.35rem;
-  display: inline-flex;
-  font-size: 0.9rem;
-  height: 2rem;
-  justify-content: center;
-  width: 2rem;
 }
 
 .site-navigation {
   align-items: center;
   display: flex;
-  gap: clamp(1rem, 2.2vw, 2rem);
+  gap: clamp(0.9rem, 2vw, 1.8rem);
 }
 
 .site-navigation a {
   color: #fff;
-  font-size: 0.83rem;
+  font-size: 0.78rem;
   font-weight: 550;
   text-decoration: none;
   transition: color 160ms ease;
@@ -111,24 +125,24 @@
 
 .site-navigation a:hover,
 .site-navigation a.router-link-active:not(.site-navigation__quote) {
-  color: #ffc49f;
+  color: #e3d8ff;
 }
 
 .site-navigation .site-navigation__quote {
-  background: var(--public-accent);
+  background: #fff;
   border-radius: 999px;
-  color: var(--public-navy);
+  color: #30248e;
   font-weight: 700;
-  padding: 0.78rem 1rem;
+  padding: 0.72rem 1rem;
 }
 
 .site-navigation .site-navigation__quote:hover {
-  background: #ffe66d;
+  background: #ece9ff;
 }
 
 .site-menu-toggle {
   background: transparent;
-  border: 1px solid rgb(255 255 255 / 42%);
+  border: 1px solid rgb(255 255 255 / 52%);
   border-radius: 0.35rem;
   color: #fff;
   display: none;
@@ -138,7 +152,7 @@
 }
 
 .site-footer {
-  background: var(--public-navy-deep);
+  background: linear-gradient(110deg, #2d4fbc 0%, #482ab2 58%, #341568 100%);
   color: #fff;
   padding: 3.5rem max(1.25rem, calc((100% - 1200px) / 2)) 1.25rem;
 }
@@ -151,7 +165,7 @@
 }
 
 .site-footer__main p {
-  color: #c1ccd7;
+  color: rgb(255 255 255 / 78%);
   font-size: 0.9rem;
   line-height: 1.7;
   margin: 1rem 0 0;
@@ -172,18 +186,18 @@
 
 .site-footer__links a,
 .site-footer__contact a {
-  color: #d8e0e8;
+  color: rgb(255 255 255 / 85%);
   font-size: 0.85rem;
   text-decoration: none;
 }
 
 .site-footer__links a:hover,
 .site-footer__contact a:hover {
-  color: #ffc49f;
+  color: #e3d8ff;
 }
 
 .site-footer__label {
-  color: #9eafbf;
+  color: rgb(255 255 255 / 65%);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -191,8 +205,8 @@
 }
 
 .site-footer__bottom {
-  border-top: 1px solid rgb(255 255 255 / 14%);
-  color: #aebdcb;
+  border-top: 1px solid rgb(255 255 255 / 22%);
+  color: rgb(255 255 255 / 70%);
   display: flex;
   font-size: 0.75rem;
   gap: 1rem;
@@ -202,8 +216,7 @@
 
 @media (max-width: 900px) {
   .site-header__inner {
-    min-height: 68px;
-    padding: 0 1.1rem;
+    min-height: 74px;
   }
 
   .site-menu-toggle {
@@ -214,8 +227,8 @@
 
   .site-navigation {
     align-items: stretch;
-    background: var(--public-navy);
-    box-shadow: 0 12px 24px rgb(6 21 37 / 18%);
+    background: #2d4fbc;
+    box-shadow: 0 12px 24px rgb(22 11 67 / 18%);
     display: none;
     flex-direction: column;
     gap: 0;
@@ -231,7 +244,7 @@
   }
 
   .site-navigation a {
-    padding: 0.85rem 0;
+    padding: 0.8rem 0;
   }
 
   .site-navigation .site-navigation__quote {

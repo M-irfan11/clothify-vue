@@ -68,9 +68,10 @@ export default {
 
 <style scoped>
 .about-hero {
-  background: linear-gradient(108deg, #083cbf, #3024d1 58%, #5623dc);
+  background: linear-gradient(115deg, #2d55bd 0%, #482ab2 58%, #6417b2 100%);
   color: #fff;
-  padding: 11rem 0 6rem;
+  padding: 10rem 0 5.5rem;
+  position: relative;
 }
 
 .home-eyebrow {
@@ -82,10 +83,11 @@ export default {
 }
 
 .about-hero .home-eyebrow {
-  color: var(--public-accent);
+  color: #e1d8ff;
 }
 
 .about-hero h1 {
+  color: #fff;
   font-size: clamp(2.2rem, 5vw, 4rem);
   letter-spacing: -0.05em;
   line-height: 1.08;
@@ -94,12 +96,13 @@ export default {
 }
 
 .about-hero > .public-container > p:last-child {
-  color: #d3dde6;
+  color: rgb(255 255 255 / 84%);
   line-height: 1.7;
   margin: 1rem 0 0;
 }
 
 .about-content {
+  align-items: center;
   display: grid;
   gap: 4rem;
   grid-template-columns: 0.75fr 1.25fr;
@@ -123,18 +126,23 @@ export default {
 
 .about-image-placeholder {
   align-items: center;
-  background: linear-gradient(125deg, #e1e8ec, #aebdc6);
-  border-radius: 0.65rem;
-  color: #42586a;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgb(91 64 174 / 13%), transparent 50%),
+    #f3f1f8;
+  border-radius: 50% 0.8rem 0.8rem 0.8rem;
+  color: #625a73;
   display: flex;
   justify-content: center;
   margin-bottom: 5rem;
   min-height: 280px;
   overflow: hidden;
+  padding: 0.75rem;
 }
 
 .about-image-placeholder img {
-  height: 280px;
+  border-radius: inherit;
+  height: 100%;
+  max-height: 380px;
   object-fit: cover;
   width: 100%;
 }
@@ -146,8 +154,12 @@ export default {
 }
 
 .about-cta {
-  background: var(--public-paper);
+  background: linear-gradient(110deg, #2d55bd 0%, #482ab2 58%, #6417b2 100%);
   padding: 3.5rem 0;
+}
+
+.about-cta .home-eyebrow {
+  color: #e1d8ff;
 }
 
 .about-cta__inner {
@@ -157,9 +169,22 @@ export default {
   justify-content: space-between;
 }
 
+.about-cta h2 {
+  color: #fff;
+}
+
+.about-cta .public-button--accent {
+  background: #fff;
+  color: #30248e !important;
+}
+
+.about-cta .public-button--accent:hover {
+  background: #ece9ff;
+}
+
 @media (max-width: 700px) {
   .about-hero {
-    padding: 9rem 0 4rem;
+    padding: 8.5rem 0 4rem;
   }
 
   .about-content {
@@ -175,7 +200,7 @@ export default {
   }
 
   .about-image-placeholder img {
-    height: 190px;
+    max-height: 250px;
   }
 
   .about-cta__inner {

@@ -294,9 +294,9 @@ export default {
 
 <style scoped>
 .contact-hero {
-  background: linear-gradient(108deg, #10243a, #183d5b 58%, #24546a);
+  background: linear-gradient(115deg, #2d55bd 0%, #482ab2 58%, #6417b2 100%);
   color: #fff;
-  padding: 11rem 0 5.5rem;
+  padding: 10rem 0 5.5rem;
 }
 
 .home-eyebrow {
@@ -308,10 +308,11 @@ export default {
 }
 
 .contact-hero .home-eyebrow {
-  color: var(--public-accent);
+  color: #e1d8ff;
 }
 
 .contact-hero h1 {
+  color: #fff;
   font-size: clamp(2.25rem, 5vw, 4rem);
   letter-spacing: -0.05em;
   line-height: 1.08;
@@ -319,7 +320,7 @@ export default {
 }
 
 .contact-hero > .public-container > p:last-child {
-  color: #d3dde6;
+  color: rgb(255 255 255 / 84%);
   line-height: 1.7;
   margin: 1rem 0 0;
 }
@@ -329,7 +330,7 @@ export default {
   gap: 2.5rem 4rem;
   grid-template-columns: 1fr 1fr;
   padding-bottom: 6rem;
-  padding-top: 4.5rem;
+  padding-top: 4rem;
 }
 
 .contact-intro h2,
@@ -360,9 +361,9 @@ export default {
 
 .contact-detail__icon {
   align-items: center;
-  background: #edf2f4;
+  background: #f2effa;
   border-radius: 0.45rem;
-  color: var(--public-navy);
+  color: var(--public-accent);
   display: inline-flex;
   flex: 0 0 2.65rem;
   height: 2.65rem;
@@ -383,11 +384,12 @@ export default {
 }
 
 .contact-form {
-  background: var(--public-paper);
+  background: #fff;
   border: 1px solid var(--public-line);
-  border-radius: 0.65rem;
+  border-radius: 1rem;
+  box-shadow: 0 16px 45px rgb(39 25 86 / 8%);
   grid-column: 1 / -1;
-  padding: 2rem;
+  padding: clamp(1.4rem, 3.5vw, 2.5rem);
   scroll-margin-top: 6rem;
 }
 
@@ -434,8 +436,8 @@ export default {
 .contact-field select,
 .contact-field textarea {
   background: #fff;
-  border: 1px solid #cbd4d8;
-  border-radius: 0.4rem;
+  border: 1px solid #d9d3e6;
+  border-radius: 0.5rem;
   color: var(--public-ink);
   font: inherit;
   min-height: 2.85rem;
@@ -453,8 +455,12 @@ export default {
 .contact-field textarea:focus,
 .inquiry-type input:focus-visible,
 .contact-form button:focus-visible {
-  outline: 3px solid rgba(224, 119, 53, 0.45);
+  outline: 3px solid rgb(74 47 186 / 25%);
   outline-offset: 2px;
+}
+
+.inquiry-type input {
+  accent-color: var(--public-accent);
 }
 
 .contact-field [aria-invalid='true'] {
@@ -511,9 +517,9 @@ export default {
 .contact-add-button,
 .contact-remove-button {
   background: #fff;
-  border: 1px solid var(--public-navy);
-  border-radius: 0.4rem;
-  color: var(--public-navy);
+  border: 1px solid var(--public-accent);
+  border-radius: 999px;
+  color: var(--public-accent);
   cursor: pointer;
   font: inherit;
   font-size: 0.85rem;
@@ -558,9 +564,9 @@ export default {
 }
 
 .contact-submit {
-  background: var(--public-orange);
+  background: var(--public-accent);
   border: 0;
-  border-radius: 0.4rem;
+  border-radius: 999px;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -576,7 +582,7 @@ export default {
 
 @media (max-width: 700px) {
   .contact-hero {
-    padding: 9rem 0 4rem;
+    padding: 8.5rem 0 4rem;
   }
 
   .contact-content {

@@ -6,9 +6,8 @@
       'site-header--hero': isHome && !isSolid
     }"
   >
-    <div class="site-header__inner">
+    <div class="site-header__inner public-container">
       <router-link class="site-brand" :to="{ name: 'public.home' }" aria-label="Clothify home" @click="closeMenu">
-        <span class="site-brand__mark" aria-hidden="true">C</span>
         <span>Clothify</span>
       </router-link>
 
