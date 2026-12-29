@@ -131,6 +131,24 @@ const router = createRouter({
           }
         },
         {
+          path: 'supplier-payments',
+          name: 'erp.supplier-payments',
+          component: appManagedErpPage,
+          meta: {
+            title: 'Clothify | Supplier Payments',
+            description: 'Manage supplier payments against purchase orders.'
+          }
+        },
+          {
+          path: 'customer-payments',
+          name: 'erp.customer-payments',
+          component: appManagedErpPage,
+          meta: {
+            title: 'Clothify | Customer Payments',
+            description: 'Manage customer payments against sales orders.'
+          }
+        },
+        {
           path: ':pathMatch(.*)*',
           name: 'public.not-found',
           component: () => import('./views/public/NotFoundView.vue'),

@@ -8,31 +8,21 @@
     <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
     <SalesReturn v-else-if="activeSection === 'sales-returns'" />
     <SalesReturnItem v-else-if="activeSection === 'sales-returns-items'" />
+    <SupplierPayments v-else-if="activeSection === 'supplier-payments'" />
+    <CustomerPayments v-else-if="activeSection === 'customer-payments'" />
   </div>
   <div v-else class="g-sidenav-show fg-shell">
     <aside class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-xl fixed-start ms-2 bg-white my-2 fg-sidenav" :class="{ 'fg-sidenav-open': sidebarOpen }">
       <div class="sidenav-header">
         <a class="navbar-brand px-4 py-3 m-0 fg-brand" href="/">
-          <svg class="fg-brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 3h8v8H3zM13 3h8v8h-8zM7 11v10h10V11M5 7l2-2 2 2m4 0 2-2 2 2m-5 8 2 2 2-2" />
-          </svg>
+          <img :src="logo" alt="FabricFlow logo">
           <span class="ms-2 text-sm text-dark">FabricFlow</span>
         </a>
       </div>
       <hr class="horizontal dark mt-0 mb-2">
       <div class="collapse navbar-collapse !visible w-auto">
         <ul class="navbar-nav">
-          <li class="nav-item">
-            <a
-              class="nav-link fg-nav-link"
-              :class="{ active: activeSection === 'goods-receipts-items' }"
-              href="/goods-receipts-items"
-              :aria-current="activeSection === 'goods-receipts-items' ? 'page' : null"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
-              <span class="nav-link-text ms-1">Goods Receipt Items</span>
-            </a>
-          </li>
+         
           <li class="nav-item">
             <a class="nav-link fg-nav-link" :href="dashboardUrl">
               <span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>
@@ -68,6 +58,17 @@
             >
               <span class="material-symbols-rounded" aria-hidden="true">move_to_inbox</span>
               <span class="nav-link-text ms-1">Goods Receipts</span>
+            </a>
+          </li>
+           <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'goods-receipts-items' }"
+              href="/goods-receipts-items"
+              :aria-current="activeSection === 'goods-receipts-items' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
+              <span class="nav-link-text ms-1">Goods Receipt Items</span>
             </a>
           </li>
           <li class="nav-item">
@@ -114,6 +115,28 @@
               <span class="nav-link-text ms-1">Sales Return Items</span>
             </a>
           </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'supplier-payments' }"
+              href="/supplier-payments"
+              :aria-current="activeSection === 'supplier-payments' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">payments</span>
+              <span class="nav-link-text ms-1">Supplier Payments</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fg-nav-link"
+              :class="{ active: activeSection === 'customer-payments' }"
+              href="/customer-payments"
+              :aria-current="activeSection === 'customer-payments' ? 'page' : null"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">payments</span>
+              <span class="nav-link-text ms-1">Customer Payments</span>
+            </a>
+          </li>
         </ul>
       </div>
     </aside>
@@ -151,12 +174,15 @@
         <PackingCartonItems v-else-if="activeSection === 'packing-carton-items'" />
         <SalesReturn v-else-if="activeSection === 'sales-returns'" />
         <SalesReturnItem v-else-if="activeSection === 'sales-returns-items'" />
+        <SupplierPayments v-else-if="activeSection === 'supplier-payments'" />
+        <CustomerPayments v-else-if="activeSection === 'customer-payments'" />
       </div>
     </main>
   </div>
 </template>
 
 <script>
+import logo from './assets/logo.png'
 import FinishedGoodsReceipts from './components/FinishedGoodsReceipts.vue'
 import GoodsReceipts from './components/GoodsReceipts.vue'
 import GoodsReceiptItems from './components/GoodsReceiptItems.vue'
@@ -164,6 +190,9 @@ import PackingCartons from './components/PackingCartons.vue'
 import PackingCartonItems from './components/PackingCartonItems.vue'
 import SalesReturn from './components/SalesReturn.vue'
 import SalesReturnItem from './components/SalesReturnItem.vue'
+import SupplierPayments from './components/SupplierPayments.vue'
+import CustomerPayments from './components/CustomerPayment.vue'
+
 
 export default {
   name: 'App',
@@ -171,12 +200,17 @@ export default {
     const pathname = window.location.pathname.replace(/\/+$/, '')
 
     return {
+      logo,
       isEmbedded: new URLSearchParams(window.location.search).has('embedded'),
-      activeSection: pathname.endsWith('/sales-returns-items')
-        ? 'sales-returns-items'
-        : pathname.endsWith('/sales-returns')
-          ? 'sales-returns'
-          : pathname.endsWith('/goods-receipts-items')
+      activeSection: pathname.endsWith('/supplier-payments')
+        ? 'supplier-payments'
+        : pathname.endsWith('/customer-payments')
+          ? 'customer-payments'
+          : pathname.endsWith('/sales-returns-items')
+            ? 'sales-returns-items'
+            : pathname.endsWith('/sales-returns')
+              ? 'sales-returns'
+              : pathname.endsWith('/goods-receipts-items')
             ? 'goods-receipts-items'
             : pathname.endsWith('/goods-receipts')
             ? 'goods-receipts'
@@ -204,7 +238,9 @@ export default {
         '/packing-cartons',
         '/packing-carton-items',
         '/sales-returns',
-        '/sales-returns-items'
+        '/sales-returns-items',
+        '/supplier-payments',
+        '/customer-payments'
       ].includes(pathname)
     },
     pageTitle() {
@@ -215,7 +251,9 @@ export default {
         'packing-cartons': 'Packing Cartons',
         'packing-carton-items': 'Packing Carton Items',
         'sales-returns': 'Sales Returns',
-        'sales-returns-items': 'Sales Return Items'
+        'sales-returns-items': 'Sales Return Items',
+        'supplier-payments': 'Supplier Payments',
+        'customer-payments': 'Customer Payments'
       }[this.activeSection]
     },
     pageSubtitle() {
@@ -226,7 +264,9 @@ export default {
         'packing-cartons': 'Shipping / Carton-level packing records',
         'packing-carton-items': 'Shipping / Product lines packed into cartons',
         'sales-returns': 'Sales / Shipment-level return records',
-        'sales-returns-items': 'Sales / Product quantities within each return'
+        'sales-returns-items': 'Sales / Product quantities within each return',
+        'supplier-payments': 'Purchasing / Supplier payment records',
+        'customer-payments': 'Sales / Customer payment records'
       }[this.activeSection]
     },
     dashboardUrl() {
@@ -243,7 +283,9 @@ export default {
     PackingCartons,
     PackingCartonItems,
     SalesReturn,
-    SalesReturnItem
+    SalesReturnItem,
+    SupplierPayments,
+    CustomerPayments
   }
 }
 </script>
