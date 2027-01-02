@@ -2,26 +2,26 @@
   <div class="about-page">
     <section class="about-hero">
       <div class="public-container">
-        <p class="home-eyebrow">About Clothify</p>
+        <p class="home-eyebrow">FebricFlow Co. Ltd.</p>
         <h1>Apparel manufacturing for wholesale, corporate, and export buyers.</h1>
-        <p>Company story and approved business details will be added here.</p>
+        <p>FebricFlow Co. Ltd., we know that buyers need more than a T-shirt supplier. You need a partner who understands your design, respects your deadline and protects your brand. Based in Bangladesh, we manufacture T-shirts for wholesale, corporate and export buyers, with close attention to fabric, fit, stitching and finishing.</p>
       </div>
     </section>
 
     <section class="public-container about-content">
       <div>
         <p class="home-eyebrow">Our company</p>
-        <h2>Clothify</h2>
+        <h2>FebricFlow Ltd</h2>
       </div>
       <div class="about-content__copy">
-        <p>[Add approved company background and introduction.]</p>
-        <p>[Add confirmed information about the team, capabilities, and the buyers Clothify serves.]</p>
+        <p>At RGM T-Shirt Co. Ltd., we know that buyers need more than a T-shirt supplier. You need a partner who understands your design, respects your deadline and protects your brand. Based in Bangladesh, we manufacture T-shirts for wholesale, corporate and export buyers, with close attention to fabric, fit, stitching and finishing.</p>
+        <p>Our team works with you at every stage: sampling, fabric selection, production, quality checking and packing. Whether you are a wholesaler restocking popular styles, a company ordering branded apparel or an importer developing a new collection, we aim to deliver consistent quality, clear communication and dependable service.</p>
       </div>
     </section>
 
     <section class="about-image-placeholder public-container">
       <img v-if="websiteImage" :src="websiteImage.url" :alt="websiteImage.alt_text">
-      <span v-else role="img" aria-label="Clothify company image placeholder">Company image placeholder</span>
+      <span v-else role="img" aria-label="FebricFlow company image placeholder">Company image placeholder</span>
     </section>
     <p v-if="imageError" class="public-container about-image-error" role="alert">{{ imageError }}</p>
 

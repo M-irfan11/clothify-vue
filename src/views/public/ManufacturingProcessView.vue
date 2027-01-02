@@ -3,14 +3,14 @@
     <p class="home-eyebrow">Manufacturing process</p>
     <h1>A clear process, built around your brief.</h1>
     <p class="process-page__intro">
-      The stages and descriptions below are placeholders. Clothify’s approved manufacturing workflow will be added before launch.
+      From your first idea to final delivery, every order at RGM T-Shirt Co. Ltd. follows a clear, quality-focused process.
     </p>
     <ol class="process-page__list">
       <li v-for="step in steps" :key="step">
         <span class="process-page__number">{{ step }}</span>
         <div>
-          <h2>[Approved process step]</h2>
-          <p>[Add the approved explanation for this step.]</p>
+          <h2>Requirement & Sampling</h2>
+          <p>We study your design, size chart and fabric needs, then prepare a sample for your approval.</p>
         </div>
       </li>
     </ol>

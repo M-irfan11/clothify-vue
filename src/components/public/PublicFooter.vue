@@ -2,7 +2,7 @@
   <footer class="site-footer">
     <div class="site-footer__main">
       <div>
-        <router-link class="site-footer__brand" :to="{ name: 'public.home' }">Clothify</router-link>
+        <router-link class="site-footer__brand" :to="{ name: 'public.home' }">FebricFlow</router-link>
         <p>Apparel manufacturing for wholesale, corporate, and export buyers.</p>
       </div>
       <div class="site-footer__links">
@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="site-footer__bottom">
-      <span>© {{ currentYear }} Clothify</span>
+      <span>© {{ currentYear }} FebricFlow</span>
       <span>Replace placeholder contact details before launch.</span>
     </div>
   </footer>

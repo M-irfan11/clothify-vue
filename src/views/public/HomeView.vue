@@ -6,7 +6,7 @@
           <p class="home-eyebrow">Wholesale · Corporate · Export</p>
           <h1>Apparel made for <span>your next big idea.</span></h1>
           <p class="home-hero__description">
-            Share your requirements with Clothify and start a conversation about your next order.
+            Share your requirements with FebricFlow and start a conversation about your next order.
           </p>
           <div class="home-hero__actions">
             <router-link class="public-button public-button--primary" :to="{ name: 'public.products' }">
@@ -34,7 +34,7 @@
           <span class="home-hero__visual-orbit" aria-hidden="true"></span>
           <div class="home-hero__visual-card">
             <span class="home-hero__visual-icon" aria-hidden="true">C</span>
-            <strong>Clothify</strong>
+            <strong>FebricFlow</strong>
             <span>Apparel for your next order</span>
           </div>
         </div>
@@ -52,13 +52,13 @@
             :alt="websiteImages['home-fabric'].alt_text"
             loading="lazy"
           >
-          <span v-else role="img" aria-label="Fabric and apparel image placeholder">Clothify apparel</span>
+          <span v-else role="img" aria-label="Fabric and apparel image placeholder">FebricFlow apparel</span>
         </div>
         <div class="home-about__copy">
-          <p class="home-eyebrow">About Clothify</p>
+          <p class="home-eyebrow">About FebricFlow</p>
           <h2>Apparel manufacturing, built around your brief.</h2>
           <p>
-            Tell us what you need for your wholesale, corporate, or export order. Clothify can help you explore
+            Tell us what you need for your wholesale, corporate, or export order. FebricFlow can help you explore
             product options and start a conversation about the details.
           </p>
           <router-link class="public-button public-button--primary" :to="{ name: 'public.about' }">

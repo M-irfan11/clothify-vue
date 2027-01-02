@@ -287,7 +287,7 @@ export default {
 .product-detail-button {
   background: var(--public-accent);
   border-radius: 999px;
-  color: var(--public-navy);
+  color: #fff;
   font-size: 0.88rem;
   font-weight: 750;
   padding: 0.85rem 1.15rem;

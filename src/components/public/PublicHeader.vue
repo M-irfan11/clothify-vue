@@ -7,8 +7,8 @@
     }"
   >
     <div class="site-header__inner public-container">
-      <router-link class="site-brand" :to="{ name: 'public.home' }" aria-label="Clothify home" @click="closeMenu">
-        <span>Clothify</span>
+      <router-link class="site-brand" :to="{ name: 'public.home' }" aria-label="FebricFlow home" @click="closeMenu">
+        <span>FebricFlow</span>
       </router-link>
 
       <button
